@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+src/ytpipe/__init__.py
+src/ytpipe/cli.py
+src/ytpipe/config.py
+src/ytpipe/extract.py
+src/ytpipe/own_channel.py
+src/ytpipe/storage.py
+src/ytpipe/youtube_client.py
+src/ytpipe.egg-info/PKG-INFO
+src/ytpipe.egg-info/SOURCES.txt
+src/ytpipe.egg-info/dependency_links.txt
+src/ytpipe.egg-info/entry_points.txt
+src/ytpipe.egg-info/requires.txt
+src/ytpipe.egg-info/top_level.txt
+tests/test_extract.py

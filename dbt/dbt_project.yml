@@ -1,0 +1,21 @@
+name: fortnite_creator
+version: "0.1.0"
+config-version: 2
+profile: fortnite_creator
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+vars:
+  raw_dir: "../data/raw"          # landing zone written by the Python extractors
+  report_tz: "America/Chicago"    # timezone for upload-hour analysis
+  own_channel: false              # set true once own-channel OAuth data exists: dbt build --vars '{own_channel: true}'
+  min_videos_per_slot: 5
+
+models:
+  fortnite_creator:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

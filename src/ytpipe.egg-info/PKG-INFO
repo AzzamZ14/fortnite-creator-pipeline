@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: ytpipe
+Version: 0.1.0
+Summary: Fortnite creator analytics: YouTube API -> raw JSONL -> dbt/DuckDB warehouse
+Requires-Python: >=3.10
+Requires-Dist: requests>=2.31
+Requires-Dist: PyYAML>=6.0

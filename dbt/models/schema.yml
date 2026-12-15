@@ -1,0 +1,49 @@
+version: 2
+
+seeds:
+  - name: fortnite_seasons
+    description: "Season calendar. Add a row (and close the previous end_date) whenever a new season drops."
+    config:
+      column_types: {season_name: varchar, start_date: date, end_date: date}
+
+models:
+  - name: dim_channel
+    description: "Latest snapshot of each tracked channel."
+    columns:
+      - name: channel_id
+        tests: [unique, not_null]
+      - name: tier
+        tests:
+          - accepted_values: {values: ['small', 'mid', 'large', 'unknown']}
+
+  - name: dim_video
+    description: "One row per video with publish timing, format and season attributes."
+    columns:
+      - name: video_id
+        tests: [unique, not_null]
+      - name: channel_id
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_channel'), field: channel_id}
+
+  - name: fct_video_daily_stats
+    description: "Daily time series of public counters per video (latest snapshot per day)."
+    columns:
+      - name: video_id
+        tests: [not_null]
+      - name: view_count
+        tests: [not_null]
+
+  - name: fct_video_growth
+    description: "Views at 1/7/30 days after publish."
+    columns:
+      - name: video_id
+        tests: [unique, not_null]
+
+  - name: mart_video_performance
+    description: "Per-video performance index normalized to the channel's median 7-day views."
+    columns:
+      - name: video_id
+        tests: [unique]
+      - name: performance_index
+        tests: [not_null]

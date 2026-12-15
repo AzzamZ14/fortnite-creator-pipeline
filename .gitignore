@@ -1,0 +1,15 @@
+.env
+data/
+state/*.json
+*.duckdb
+*.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+__pycache__/
+.pytest_cache/
+scripts/client_secret.json
+airflow/logs/
+.venv/
+_to_delete/
+*.log

@@ -1,0 +1,18 @@
+# Local Airflow (single container, SQLite metadata DB) - fine for a personal pipeline.
+#   docker compose up -d   ->  http://localhost:8080  (login: admin / password printed in logs:
+#   docker compose logs airflow | grep -i password)
+services:
+  airflow:
+    image: apache/airflow:2.10.5-python3.11
+    command: standalone
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/airflow/dags
+      PYTHONPATH: /opt/project/src
+      _PIP_ADDITIONAL_REQUIREMENTS: "PyYAML dbt-duckdb duckdb"
+    volumes:
+      - ./:/opt/project
+      - ./airflow/logs:/opt/airflow/logs
