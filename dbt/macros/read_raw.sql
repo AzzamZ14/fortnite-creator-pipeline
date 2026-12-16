@@ -1,7 +1,7 @@
 {# Read every JSONL file for one raw entity. payload stays JSON so schema drift in the API never breaks the load. #}
 {% macro read_raw(entity) %}
 read_json(
-    '{{ var("raw_dir") }}/{{ entity }}/*/*.jsonl',
+    '{{ var("raw_dir") }}/{{ entity }}/*/*.jsonl*',
     format = 'newline_delimited',
     columns = {'_snapshot_ts': 'TIMESTAMPTZ', '_run_id': 'VARCHAR', 'payload': 'JSON'}
 )

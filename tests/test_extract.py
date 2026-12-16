@@ -128,3 +128,14 @@ def test_client_refuses_to_exceed_budget():
     client = YouTubeClient("k", quota_budget=0, session=FakeSession({}))
     with pytest.raises(QuotaExceeded):
         client.channel_id_for_handle("@x")
+
+
+def test_removed_channels_stop_being_tracked(settings):
+    uploads = {"UC_alpha": [("a1", iso(NOW - timedelta(days=1)))], "UC_beta": [("b1", iso(NOW - timedelta(days=1)))]}
+    session = FakeSession(uploads)
+    run_daily(YouTubeClient("k", session=session), settings, now=NOW)
+    settings.channels_file.write_text("channels:\n  - handle: '@alpha'\n    tier: mid\n")   # beta removed
+    summary = run_daily(YouTubeClient("k", session=session), settings, now=NOW + timedelta(days=1))
+    assert summary["snapshotted"] == 1
+    state = json.loads(settings.state_path.read_text())
+    assert set(state["videos"]) == {"a1"} and "UC_beta" not in state["channels"]

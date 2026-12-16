@@ -1,17 +1,104 @@
-# Channels to track. Use @handles (resolved once to IDs, 1 quota unit each) or raw channel IDs.
-# tier: small (<10k subs) | mid (10k-500k) | large (500k+)  -- mix all three so results aren't skewed.
-# Mark your own channel with is_own: true.
-#
-# Target: 100-200 channels. Daily cost is roughly 1 unit per channel + 1 unit per 50 tracked videos,
-# so 200 channels / 20k videos is ~600 of your 10,000 daily units.
-
+# Seeded by scripts/discover_channels.py; edit freely.
 channels:
-  - handle: "@catx1150"
-    tier: small
-    is_own: true
-
-  # Add Fortnite creators below, e.g.
-  # - handle: "@SomeCreator"
-  #   tier: mid
-  # - channel_id: "UCxxxxxxxxxxxxxxxxxxxxxx"
-  #   tier: large
+- handle: '@catx1150'
+  tier: small
+  is_own: true
+- channel_id: UCI5qks6z_ncUazkvGM_y_2w
+  tier: small
+  name: IsmeeYT
+- channel_id: UCbkVwb5cnPrlybJ9AxHfqRA
+  tier: small
+  name: Docky
+- channel_id: UCzxq6vAJ7Sx7Qz31SHbCDDQ
+  tier: small
+  name: Rank Goblin
+- channel_id: UCvtg4Yc26cjLLrTYJItlmkQ
+  tier: small
+  name: Wet Bagguette
+- channel_id: UCA8ss-wHVQ-AQWCgvCZsHjg
+  tier: small
+  name: OwlFaze
+- channel_id: UClt5S4kreMcNotz7wnFm87g
+  tier: small
+  name: Zyrocks Gaming
+- channel_id: UCp4URSzmZUvhdUTTKvSUduA
+  tier: small
+  name: oug retei
+- channel_id: UC4_Zh5equ4Dth3RH-1qqEKw
+  tier: small
+  name: Juronato
+- channel_id: UC-yDSAWl_1LKHrbs06EUnuQ
+  tier: small
+  name: HiSlurpy
+- channel_id: UCWaCZisDoVr7lz28sznzD-w
+  tier: small
+  name: Jay Suse
+- channel_id: UC3ztiJvnK23WsOfkBLuET6Q
+  tier: small
+  name: TBSHAW
+- channel_id: UCVxdROmJ8I97VLSmEGK69mw
+  tier: small
+  name: Flash Gaming
+- channel_id: UCBp08bQsee-nuk9-D6aCNBg
+  tier: mid
+  name: Farley_FN
+- channel_id: UC8VKBYkfZHx1-jBFQ8wrOLQ
+  tier: mid
+  name: Biphilus30
+- channel_id: UC6pa1QaCZBxyyndtgJZSQNw
+  tier: mid
+  name: JasserGG
+- channel_id: UCgV-JVKJi1P5YCLuuEDKiSQ
+  tier: mid
+  name: Sliinky
+- channel_id: UC4IPbLo5izcdrNaXeq0yJ9w
+  tier: mid
+  name: Ringorin
+- channel_id: UCIBcR0GsS3lEC1ythGB06QA
+  tier: mid
+  name: Crackly
+- channel_id: UCjm5856qCW3J8F4s7kAr4Hg
+  tier: mid
+  name: RandomRankGuy
+- channel_id: UCnS5XOeU03MEAq_Df71g46Q
+  tier: mid
+  name: AllayCraft
+- channel_id: UCz_-jnAsocwgRIUoUpGFGww
+  tier: mid
+  name: Evolve Jake
+- channel_id: UC0EQZdPY5uY7fDUU6pNBA-A
+  tier: mid
+  name: TobyWanShinobi
+- channel_id: UCnsVoY-XFeARKEBx5jY1CVw
+  tier: mid
+  name: 'TyluhFryz '
+- channel_id: UCqVCSWnuOSPm26orvNDTuWQ
+  tier: large
+  name: TG Plays
+- channel_id: UCYaj42uNhZcSGa0IoaUVt6w
+  tier: large
+  name: DiZelFN
+- channel_id: UC_q5WZtFp36adwqhKpZzxwQ
+  tier: large
+  name: SypherPK
+- channel_id: UCYVinkwSX7szARULgYpvhLw
+  tier: large
+  name: Ali-A
+- channel_id: UCbkMvtBNkpIbHqQdKHJSb5A
+  tier: large
+  name: GhostNinja
+- channel_id: UCsnGeV10a723yPypUtOJPiQ
+  tier: large
+  name: oShven
+- channel_id: UCi3i4mBcopoX2pT0z4dONhQ
+  tier: large
+  name: Reisshub
+- channel_id: UCWNtatGQsZcusgK8yWZq4dA
+  tier: large
+  name: Zemie
+- channel_id: UC3yHtryql8S7y2jukpFsZSg
+  tier: large
+  name: Tomato - Fortnite
+- channel_id: UCEhXgFYqG5kOkOkwUF-xvtg
+  tier: large
+  name: Grxnt

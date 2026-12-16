@@ -1,8 +1,8 @@
-# Free always-on collector: runs daily even when your laptop is off.
-# Raw JSONL + state live in a GCS bucket; pull them locally with `make pull` and run dbt.
+# Free always-on collector: runs daily on GitHub's servers, even when your laptop is off.
+# Raw snapshots (gzipped JSONL) and pipeline state live in this repo's `data` branch.
+# Locally: `make report` pulls the data branch and rebuilds the warehouse.
 #
-# Repo secrets needed: YOUTUBE_API_KEY, GCP_SA_KEY (service-account JSON with Storage Object Admin
-# on the bucket), GCS_BUCKET. Optional: YT_OAUTH_CLIENT_ID, YT_OAUTH_CLIENT_SECRET, YT_OAUTH_REFRESH_TOKEN.
+# Repo secrets: YOUTUBE_API_KEY, and optionally YT_OAUTH_CLIENT_ID / YT_OAUTH_CLIENT_SECRET / YT_OAUTH_REFRESH_TOKEN.
 name: daily-collect
 
 on:
@@ -11,6 +11,9 @@ on:
   workflow_dispatch: {}
 
 concurrency: daily-collect
+
+permissions:
+  contents: write
 
 jobs:
   collect:
@@ -21,26 +24,24 @@ jobs:
       YT_OAUTH_CLIENT_ID: ${{ secrets.YT_OAUTH_CLIENT_ID }}
       YT_OAUTH_CLIENT_SECRET: ${{ secrets.YT_OAUTH_CLIENT_SECRET }}
       YT_OAUTH_REFRESH_TOKEN: ${{ secrets.YT_OAUTH_REFRESH_TOKEN }}
-      BUCKET: ${{ secrets.GCS_BUCKET }}
+      RAW_DIR: ${{ github.workspace }}/datastore/raw
+      STATE_PATH: ${{ github.workspace }}/datastore/state/state.json
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check out data branch
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: datastore
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - run: pip install -e . && pip install pytest
+      - run: pip install -e . pytest
 
       - run: pytest -q
-
-      - uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
-
-      - uses: google-github-actions/setup-gcloud@v2
-
-      - name: Restore state
-        run: mkdir -p state && (gcloud storage cp gs://$BUCKET/state/state.json state/state.json || echo "first run, no state yet")
 
       - name: Extract public data
         run: python -m ytpipe.cli daily
@@ -48,8 +49,14 @@ jobs:
       - name: Extract own-channel analytics
         run: python -m ytpipe.cli own
 
-      - name: Upload raw + state
+      - name: Compress and commit snapshot
         if: always()
+        working-directory: datastore
         run: |
-          if [ -d data/raw ]; then gcloud storage rsync -r data/raw gs://$BUCKET/raw; fi
-          if [ -f state/state.json ]; then gcloud storage cp state/state.json gs://$BUCKET/state/state.json; fi
+          find raw -name '*.jsonl' -exec gzip -9 {} \;
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing new" && exit 0
+          git commit -m "Daily snapshot $(date -u +%Y-%m-%d)"
+          git push origin data

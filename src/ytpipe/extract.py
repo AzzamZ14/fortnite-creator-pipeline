@@ -35,6 +35,22 @@ def resolve_channel_ids(client: YouTubeClient, channels_cfg: list[dict], state: 
     return resolved
 
 
+def _slim_video(v: dict) -> dict:
+    """Keep only the fields the warehouse uses (cuts stored size ~5x)."""
+    sn = v.get("snippet", {})
+    return {
+        "id": v.get("id"),
+        "snippet": {k: sn.get(k) for k in ("channelId", "title", "publishedAt", "liveBroadcastContent")},
+        "contentDetails": {"duration": v.get("contentDetails", {}).get("duration")},
+        "statistics": v.get("statistics", {}),
+    }
+
+
+def _slim_playlist_item(it: dict, channel_id: str) -> dict:
+    return {"contentDetails": it.get("contentDetails", {}),
+            "title": it.get("snippet", {}).get("title"), "_channel_id": channel_id}
+
+
 def run_daily(client: YouTubeClient, settings: Settings, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     run_id = now.strftime("%Y%m%dT%H%M%SZ")
@@ -45,6 +61,9 @@ def run_daily(client: YouTubeClient, settings: Settings, now: datetime | None = 
     try:
         channels = resolve_channel_ids(client, load_channels(settings.channels_file), state)
         cfg_by_id = {c["channel_id"]: c for c in channels}
+        # Stop tracking videos from channels that were removed from the config
+        state.data["videos"] = {v: m for v, m in state.data["videos"].items() if m["channel_id"] in cfg_by_id}
+        state.data["channels"] = {c: m for c, m in state.data["channels"].items() if c in cfg_by_id}
 
         # 1) Channel metadata + subscriber/view counts (also gives us each uploads playlist id)
         channel_items = list(client.channels(list(cfg_by_id)))
@@ -67,7 +86,7 @@ def run_daily(client: YouTubeClient, settings: Settings, now: datetime | None = 
                 published = it["contentDetails"].get("videoPublishedAt")
                 if not published:  # private/deleted videos have no publish time
                     continue
-                new_items.append({**it, "_channel_id": cid})
+                new_items.append(_slim_playlist_item(it, cid))
                 state.data["videos"][vid] = {"channel_id": cid, "published_at": published}
                 newest = max(newest or published, published)
             state.data["channels"][cid] = {"last_published_at": newest}
@@ -78,7 +97,7 @@ def run_daily(client: YouTubeClient, settings: Settings, now: datetime | None = 
         track_cutoff = _iso(now - timedelta(days=settings.track_days))
         state.data["videos"] = {v: m for v, m in state.data["videos"].items() if m["published_at"] >= track_cutoff}
         video_ids = sorted(state.data["videos"])
-        stats = list(client.videos(video_ids))
+        stats = [_slim_video(v) for v in client.videos(video_ids)]
         raw.write("video_stats", stats, now, run_id)
         summary["snapshotted"] = len(stats)
     except QuotaExceeded as e:

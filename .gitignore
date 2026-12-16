@@ -13,3 +13,4 @@ airflow/logs/
 .venv/
 _to_delete/
 *.log
+.datastore/

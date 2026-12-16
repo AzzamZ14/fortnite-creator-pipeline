@@ -3,6 +3,7 @@ with latest as (
     from (
         select *, row_number() over (partition by video_id order by snapshot_ts desc) as rn
         from {{ ref('stg_video_stats') }}
+        where channel_id in (select channel_id from {{ ref('dim_channel') }})
     )
     where rn = 1
 ),

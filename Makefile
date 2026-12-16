@@ -1,7 +1,9 @@
 -include .env
 export
+export PYTHONPATH := $(CURDIR)/src
+RAW ?= ../.datastore/raw
 
-.PHONY: install resolve daily own transform test all pull push
+.PHONY: install resolve daily own transform test all pull report
 
 install:
 	pip install -r requirements.txt && pip install -e .
@@ -16,16 +18,17 @@ own:          ## your channel's private analytics
 	python -m ytpipe.cli own
 
 transform:    ## build the warehouse
-	cd dbt && dbt seed --profiles-dir . && dbt build --profiles-dir .
+	cd dbt && dbt seed --profiles-dir . && dbt build --profiles-dir . --vars '{raw_dir: $(RAW)}'
 
 test:
 	pytest -q
 
 all: daily own transform
 
-# Sync with the GCS bucket the GitHub Action writes to (set GCS_BUCKET in .env)
+# Daily data is collected by GitHub Actions into the repo's `data` branch.
+# `make pull` brings it down into .datastore/, then `make transform` builds the warehouse from it.
 pull:
-	gcloud storage rsync -r gs://$(GCS_BUCKET)/raw data/raw
+	@if [ -d .datastore ]; then git -C .datastore pull -q; else git fetch -q origin data && git worktree add -q .datastore data; fi
+	@echo "Pulled latest data into .datastore/"
 
-push:
-	gcloud storage rsync -r data/raw gs://$(GCS_BUCKET)/raw
+report: pull transform
