@@ -40,6 +40,7 @@ flowchart LR
 - **Incremental extraction:** a high-water mark per channel means each run only pages through new uploads.
 - **Tracking window:** each video is re-snapshotted daily for `TRACK_DAYS` (default 90) and then aged out.
 - **Raw payload kept as JSON:** API schema changes never break ingestion; parsing happens in dbt.
+- **Channel list is config, not code:** removing a channel from `config/channels.yaml` stops its tracking on the next run and drops it from the marts.
 - **Idempotent and re-runnable:** duplicate snapshots are deduped in the warehouse (latest per video per day).
 - **Normalized metric:** comparing raw views across a 5k-sub and a 5M-sub channel is meaningless, so every
   video is scored against its own channel's baseline.
@@ -62,15 +63,16 @@ cp .env.example .env        # add your API key
    save it as `scripts/client_secret.json`, run `python scripts/get_refresh_token.py`, copy the values into `.env`,
    then `make own` and `cd dbt && dbt build --profiles-dir . --vars '{own_channel: true}'`.
 
-## Scheduling (pick one)
+## Scheduling
 
-- **GitHub Actions (recommended, free, runs with your laptop off):** `.github/workflows/daily_collect.yml`
-  collects daily and syncs raw data + state to a GCS bucket. Add repo secrets `YOUTUBE_API_KEY`, `GCP_SA_KEY`,
-  `GCS_BUCKET` (plus the OAuth ones if used). Locally: `make pull && make transform`.
-- **Airflow:** `docker compose up -d` → http://localhost:8080 runs `youtube_creator_pipeline`
-  (extract public ‖ extract own → dbt build). Only runs while your machine is on.
+- **GitHub Actions (runs daily, free, laptop can be off):** `.github/workflows/daily_collect.yml` runs at ~5 AM Central,
+  appends gzipped JSONL snapshots and the pipeline state to this repo's **`data` branch**, and commits them.
+  Repo secrets: `YOUTUBE_API_KEY` (+ `YT_OAUTH_CLIENT_ID`, `YT_OAUTH_CLIENT_SECRET`, `YT_OAUTH_REFRESH_TOKEN` for own-channel analytics).
+- **Local analysis:** `make report` pulls the `data` branch into `.datastore/` and rebuilds the DuckDB warehouse.
+- **Airflow (optional):** `docker compose up -d` → http://localhost:8080 runs the same steps as a DAG while your machine is on.
 
-Don't run both, or you'll double-collect (harmless, deduped, but wastes quota).
+Raw records are trimmed to the fields the warehouse uses before storage (~40x smaller than the full API payload),
+so months of daily snapshots for ~35 channels stay in the low tens of MB.
 
 ## Maintenance
 
