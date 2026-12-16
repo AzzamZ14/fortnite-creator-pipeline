@@ -20,9 +20,10 @@ if ! git ls-remote --exit-code origin data >/dev/null 2>&1; then
   mkdir -p "$tmp/raw" "$tmp/state"
   cp -R data/raw/. "$tmp/raw/"
   cp state/state.json "$tmp/state/state.json"
+  python scripts/slim_raw.py "$tmp/raw"
   find "$tmp/raw" -name '*.jsonl' -exec gzip -9 {} \;
   printf "# data branch\nDaily raw snapshots (gzipped JSONL) and pipeline state, written by the daily-collect workflow.\n" > "$tmp/README.md"
-  ( cd "$tmp" && git init -q -b data && git add -A && git -c user.name="Azzam Zahid" -c user.email="azzam.zahid14@gmail.com" commit -q -m "Seed data from first local runs" && git push -q "$REPO" data )
+  ( cd "$tmp" && git init -q -b data && git add -A && git -c user.name="Azzam Zahid" -c user.email="azzam.zahid14@gmail.com" commit -q -m "Seed data from first local runs" && git -c http.postBuffer=524288000 push -q "$REPO" data )
   du -sh "$tmp/raw"
 fi
 echo "== Secrets"
